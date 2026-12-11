@@ -1,0 +1,8 @@
+[Unit]
+Description=Daily Medregist backup
+[Timer]
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+RandomizedDelaySec=15min
+[Install]
+WantedBy=timers.target
