@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Sitemap: https://medregist-2026.tidyhull128.chatgpt.site/sitemap.xml

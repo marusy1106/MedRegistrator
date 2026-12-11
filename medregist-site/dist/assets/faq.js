@@ -1,0 +1,1 @@
+document.querySelectorAll('[data-faq]').forEach(button=>button.addEventListener('click',()=>{const form=document.querySelector('#contact form');if(!form)return;form.elements.service.value=button.dataset.service;form.elements.faq_id.value=button.dataset.faq;form.elements.faq_question.value=button.dataset.faqTitle;form.elements.name.focus({preventScroll:true});}));
