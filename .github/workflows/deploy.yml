@@ -1,0 +1,57 @@
+name: Production deployment
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test backend
+        working-directory: medregist-site
+        run: python3 -m unittest discover -s server -p 'test_*.py'
+      - name: Build static site
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
+          YANDEX_METRIKA_ID: ${{ vars.YANDEX_METRIKA_ID }}
+        working-directory: medregist-site
+        run: python3 scripts/production-build.py
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+      - name: Ship and activate release
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          RELEASE: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -eu
+          tar -czf /tmp/release.tgz -C medregist-site build server/backend.py deploy/backup.py
+          ssh -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p /opt/medregist/releases/$RELEASE"
+          scp -o StrictHostKeyChecking=yes /tmp/release.tgz "$DEPLOY_USER@$DEPLOY_HOST:/opt/medregist/releases/$RELEASE/package.tgz"
+          ssh -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "bash -s -- '$RELEASE'" <<'REMOTE'
+          set -eu
+          release="/opt/medregist/releases/$1"
+          tar -xzf "$release/package.tgz" -C "$release"
+          rm "$release/package.tgz"
+          previous=$(readlink /opt/medregist/current || true)
+          ln -sfn "$release" /opt/medregist/current.new
+          mv -Tf /opt/medregist/current.new /opt/medregist/current
+          if ! sudo -n systemctl restart medregist.service || ! systemctl is-active --quiet medregist.service; then
+            if [ -n "$previous" ]; then ln -sfn "$previous" /opt/medregist/current.new; mv -Tf /opt/medregist/current.new /opt/medregist/current; sudo -n systemctl restart medregist.service || true; fi
+            exit 1
+          fi
+          REMOTE

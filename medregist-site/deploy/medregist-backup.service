@@ -1,0 +1,6 @@
+[Unit]
+Description=Medregist SQLite backup
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/medregist/current/deploy/backup.py
+UMask=0077

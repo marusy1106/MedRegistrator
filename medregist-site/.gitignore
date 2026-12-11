@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+server/.env
+server/private/
+__pycache__/
+*.sqlite3*
+build/
+backups/
