@@ -1,1 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#075d8d"/><text x="32" y="44" text-anchor="middle" font-size="36" font-family="serif" fill="white">M</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true">
+  <g fill="#216aff"><path transform="rotate(0 24 24)" d="M22 22C9 22 2 17 2 3c14 0 20 6 20 19Z"/><path transform="rotate(90 24 24)" d="M22 22C9 22 2 17 2 3c14 0 20 6 20 19Z"/><path transform="rotate(180 24 24)" d="M22 22C9 22 2 17 2 3c14 0 20 6 20 19Z"/><path transform="rotate(270 24 24)" d="M22 22C9 22 2 17 2 3c14 0 20 6 20 19Z"/></g>
+  <path d="M24 10v28M10 24h28" stroke="#216aff" stroke-width="5" stroke-linecap="round"/>
+</svg>
